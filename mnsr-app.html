@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carrancas — Museu Soares dos Reis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --stone:#F7EEDA; --stone-dark:#EAD9AE; --ink:#241C1A; --ink-soft:#6B5D4F;
+  --patina:#1F8F5C; --patina-dark:#15633F; --azulejo:#0F7EA8; --gold:#D6A331;
+  --bordeaux:#5C1A2B; --bordeaux-dark:#3B0F1C;
+  --card:#FFFDF6; --danger:#C1432B; --cream-fixed:#F7EEDA;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --stone:#201812; --stone-dark:#332619; --ink:#F7EEDA; --ink-soft:#CBBBA0; --card:#2A2018; }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%}
+body{margin:0;background:var(--stone);color:var(--ink);font-family:Inter,system-ui,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:480px;min-height:100%;display:flex;flex-direction:column;background:var(--stone);position:relative}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
+header.top{padding:18px 20px 14px;background:linear-gradient(135deg,var(--bordeaux),var(--bordeaux-dark));color:var(--cream-fixed);position:sticky;top:0;z-index:5;padding-top:calc(18px + env(safe-area-inset-top,0px));border-bottom:2px solid var(--gold)}
+header.top .brand{display:flex;align-items:baseline;gap:8px}
+header.top .brand span.mark{font-family:Fraunces,serif;font-size:1.5rem;color:var(--gold)}
+header.top p{margin:2px 0 0;font-size:.78rem;color:#EAD9AE;opacity:.9}
+main{flex:1;padding:18px 18px 90px;overflow-y:auto}
+.view{display:none;animation:fade .25s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){ .view{animation:none} }
+
+.section-title{font-size:1.35rem;line-height:1.2;margin-bottom:4px}
+.section-sub{color:var(--ink-soft);font-size:.9rem;margin-bottom:18px}
+
+.route-card{background:var(--card);border:1px solid var(--stone-dark);border-radius:14px;padding:14px;margin-bottom:12px;cursor:pointer;transition:border-color .15s;display:flex;gap:12px;align-items:flex-start}
+.route-card:hover,.route-card:focus-visible{border-color:var(--patina)}
+.route-thumb{width:56px;height:56px;flex-shrink:0}
+.route-thumb svg{width:100%;height:100%;display:block}
+.route-body{flex:1;min-width:0}
+.route-card .mins{display:inline-block;background:var(--gold);color:var(--ink);font-weight:700;font-size:.75rem;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.route-card h3{font-size:1.1rem}
+.route-card p{margin:6px 0 0;color:var(--ink-soft);font-size:.88rem}
+
+.detail-back{background:none;border:none;color:var(--patina-dark);font-size:.9rem;padding:0 0 14px;cursor:pointer;font-weight:600}
+.maps-link{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--azulejo);text-decoration:none;font-weight:600;margin:4px 0 14px}
+.maps-link:hover{text-decoration:underline}
+.minimap{background:var(--card);border:1px solid var(--stone-dark);border-radius:14px;padding:10px;margin-bottom:6px}
+.minimap svg{width:100%;height:auto;display:block}
+.floor-bg{fill:var(--stone);stroke:var(--stone-dark);stroke-width:.6}
+.floor-path{stroke:var(--gold);stroke-width:1.4;stroke-dasharray:3 2}
+.locate-banner{background:var(--stone-dark);color:var(--ink-soft);font-size:.8rem;padding:9px 12px;border-radius:10px;margin-bottom:10px}
+.you-are-here circle:last-child{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@media (prefers-reduced-motion: reduce){ .you-are-here circle:last-child{animation:none} }
+.checkin-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.checkin-chip{font-size:.76rem;padding:6px 11px}
+
+.stop{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--stone-dark)}
+.stop:last-child{border-bottom:none}
+.stop .dot{width:26px;height:26px;border-radius:50%;background:var(--patina);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;font-weight:700}
+.stop h4{margin:0 0 3px;font-size:.95rem}
+.stop p{margin:0;font-size:.83rem;color:var(--ink-soft)}
+.start-btn{width:100%;padding:14px;border:none;border-radius:12px;background:var(--bordeaux);color:#fff;font-weight:600;font-size:.95rem;margin-top:16px;cursor:pointer;display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+
+.chat-log{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;min-height:120px}
+.bubble{max-width:82%;padding:10px 13px;border-radius:14px;font-size:.9rem;line-height:1.4}
+.bubble.bot{background:var(--card);border:1px solid var(--stone-dark);align-self:flex-start;border-bottom-left-radius:4px}
+.bubble.user{background:var(--azulejo);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{background:var(--card);border:1px solid var(--stone-dark);border-radius:20px;padding:7px 13px;font-size:.8rem;cursor:pointer}
+.chip.active{background:var(--azulejo);color:#fff;border-color:var(--azulejo);font-weight:600}
+.chat-input{display:flex;gap:8px;position:sticky;bottom:0;background:var(--stone);padding-top:6px}
+.chat-input input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--stone-dark);background:var(--card);color:var(--ink);font-size:.9rem}
+.chat-input button{background:var(--gold);border:none;color:var(--ink);border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer}
+
+.hunt-status{display:flex;gap:10px;margin-bottom:16px}
+.medal-box{flex:1;background:var(--card);border:1px solid var(--stone-dark);border-radius:14px;padding:14px;text-align:center}
+.medal-box .num{font-family:Fraunces,serif;font-size:1.6rem;color:var(--gold)}
+.medal-box .lbl{font-size:.75rem;color:var(--ink-soft)}
+.scan-area{background:linear-gradient(135deg,var(--bordeaux),var(--bordeaux-dark));color:var(--cream-fixed);border-radius:16px;padding:26px 18px;text-align:center;margin-bottom:16px;border:2px solid var(--gold)}
+.scan-area .icon{font-size:2.4rem;color:var(--gold)}
+.scan-area button{margin-top:12px;background:var(--gold);border:none;color:var(--ink);font-weight:700;padding:12px 22px;border-radius:10px;cursor:pointer}
+.quiz-card{background:var(--card);border:1px solid var(--stone-dark);border-radius:14px;padding:16px}
+.quiz-card .opt{display:block;width:100%;text-align:left;padding:11px 13px;margin-top:8px;border-radius:10px;border:1px solid var(--stone-dark);background:transparent;color:var(--ink);cursor:pointer;font-size:.88rem}
+.quiz-card .opt.correct{background:var(--patina);border-color:var(--patina);color:#fff}
+.quiz-card .opt.wrong{background:var(--danger);border-color:var(--danger);color:#fff}
+
+.room{background:var(--card);border:1px solid var(--stone-dark);border-radius:14px;padding:14px;margin-bottom:10px}
+.room .rname{display:flex;justify-content:space-between;font-weight:600;font-size:.92rem;margin-bottom:8px}
+.bar{height:8px;background:var(--stone-dark);border-radius:6px;overflow:hidden}
+.bar > div{height:100%;border-radius:6px}
+.room .tag{font-size:.75rem;margin-top:6px;color:var(--ink-soft)}
+.tip-banner{background:linear-gradient(135deg,var(--azulejo),#0B5D7C);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:.88rem;display:flex;gap:10px;align-items:flex-start}
+
+nav.tabs{position:sticky;bottom:0;display:flex;background:linear-gradient(135deg,var(--bordeaux-dark),var(--bordeaux));padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:5;border-top:2px solid var(--gold)}
+nav.tabs button{flex:1;background:none;border:none;color:#D8B98C;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.68rem;padding:6px 2px;cursor:pointer;border-radius:10px}
+nav.tabs button.active{color:var(--gold)}
+nav.tabs button .ic{font-size:1.15rem}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="mark">🏛</span><h1 style="font-size:1.15rem">Carrancas</h1></div>
+    <p>Museu Nacional Soares dos Reis</p>
+  </header>
+
+  <main>
+    <!-- ROTEIROS -->
+    <section class="view active" id="v-rotas">
+      <div id="rotas-list">
+        <h2 class="section-title">Escolhe o teu roteiro</h2>
+        <p class="section-sub">Percursos pensados para o tempo que tens.</p>
+        <div id="rotas-menu"></div>
+      </div>
+      <div id="rotas-detail" style="display:none"></div>
+    </section>
+
+    <!-- CHAT IA -->
+    <section class="view" id="v-chat">
+      <h2 class="section-title">Pergunta à obra</h2>
+      <p class="section-sub">Escolhe uma peça ou escreve a tua pergunta.</p>
+      <div class="chips" id="profile-chips">
+        <div class="chip active" data-p="adulto">Modo adulto</div>
+        <div class="chip" data-p="crianca">Modo criança</div>
+      </div>
+      <div class="chat-log" id="chat-log">
+        <div class="bubble bot">Olá! Sou o guia do museu. Pergunta-me sobre "O Desterro", o Palácio dos Carrancas ou qualquer pintura da coleção.</div>
+      </div>
+      <div class="chips">
+        <div class="chip" onclick="askChip('O Desterro')">O Desterro</div>
+        <div class="chip" onclick="askChip('Soares dos Reis')">Soares dos Reis</div>
+        <div class="chip" onclick="askChip('Henrique Pousão')">Henrique Pousão</div>
+        <div class="chip" onclick="askChip('Palácio')">O Palácio</div>
+      </div>
+      <div class="chat-input">
+        <input id="chat-in" placeholder="Escreve a tua pergunta…" onkeydown="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()">Enviar</button>
+      </div>
+    </section>
+
+    <!-- CAÇA AO TESOURO -->
+    <section class="view" id="v-hunt">
+      <h2 class="section-title">Caça ao tesouro</h2>
+      <p class="section-sub">Lê os QR codes nas salas e ganha medalhas.</p>
+      <div class="hunt-status">
+        <div class="medal-box"><div class="num" id="medal-count">0</div><div class="lbl">Medalhas</div></div>
+        <div class="medal-box"><div class="num" id="discount-pct">0%</div><div class="lbl">Desconto na loja</div></div>
+      </div>
+      <div class="scan-area">
+        <div class="icon">▦</div>
+        <p style="margin:6px 0 0;font-size:.85rem">Aponta a câmara ao QR code da sala</p>
+        <button onclick="scanQR()">Simular leitura de QR</button>
+      </div>
+      <div id="quiz-slot"></div>
+    </section>
+
+    <!-- AFLUÊNCIA -->
+    <section class="view" id="v-flow">
+      <h2 class="section-title">Afluência agora</h2>
+      <p class="section-sub">Escolhe salas mais calmas e evita filas.</p>
+      <div class="tip-banner">💡 <div id="flow-tip">A calcular a melhor sala para ti…</div></div>
+      <div id="rooms"></div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-v="v-rotas"><span class="ic">🗺</span>Roteiros</button>
+    <button class="tab-btn" data-v="v-chat"><span class="ic">💬</span>Guia IA</button>
+    <button class="tab-btn" data-v="v-hunt"><span class="ic">🏅</span>Caça</button>
+    <button class="tab-btn" data-v="v-flow"><span class="ic">📊</span>Afluência</button>
+  </nav>
+</div>
+
+<script>
+// ---------- Nav ----------
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById(b.dataset.v).classList.add('active');
+}));
+
+// ---------- Roteiros ----------
+const MUSEUM_ADDRESS = "Museu Nacional Soares dos Reis, Rua de Dom Manuel II 44, 4050-014 Porto";
+const MUSEUM_MAPS_URL = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(MUSEUM_ADDRESS);
+const MUSEUM_LAT = 41.1477361, MUSEUM_LNG = -8.6215444;
+function distMeters(lat1,lng1,lat2,lng2){
+  const R=6371000, toRad=d=>d*Math.PI/180;
+  const dLat=toRad(lat2-lat1), dLng=toRad(lng2-lng1);
+  const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+let userMarkerIdx=null;
+
+const routes = {
+  esc:{title:"Obras-primas da Escultura",mins:"30 min",accent:"var(--bordeaux)",
+    thumb:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="var(--bordeaux)"/><path d="M32 14c-5 0-8 4-8 9 0 4 2 7 5 8v5h-3a3 3 0 0 0-3 3v9h18v-9a3 3 0 0 0-3-3h-3v-5c3-1 5-4 5-8 0-5-3-9-8-9Z" fill="var(--gold)"/></svg>`,
+    stops:[
+    ["Átrio dos Carrancas","Aquecimento: a fachada e a história do palácio.",[16,78]],
+    ["O Desterro","A obra-prima de Soares dos Reis, símbolo da saudade portuguesa.",[50,46]],
+    ["Sala Teixeira Lopes","O gesto e o mármore na viragem do século XIX.",[80,20]]]},
+  mist:{title:"Mistérios do Palácio",mins:"60 min",accent:"var(--patina-dark)",
+    thumb:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="var(--patina-dark)"/><path d="M14 46V26l18-10 18 10v20H14Z" fill="none" stroke="var(--gold)" stroke-width="3"/><path d="M26 46V34h12v12" fill="none" stroke="var(--gold)" stroke-width="3"/></svg>`,
+    stops:[
+    ["Fachada Neoclássica","Como uma casa nobre do séc. XVIII virou museu.",[12,82]],
+    ["Escadaria Nobre","Os pormenores que quase ninguém repara.",[38,58]],
+    ["Caves do Palácio","Estruturas originais por baixo do museu.",[62,72]],
+    ["Sala das Escadas","Encerramos o percurso onde tudo começa.",[84,30]]]},
+  pint:{title:"Tesouros da Pintura",mins:"90 min",accent:"var(--azulejo)",
+    thumb:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="var(--azulejo)"/><rect x="14" y="14" width="36" height="30" rx="2" fill="none" stroke="var(--gold)" stroke-width="3"/><circle cx="24" cy="24" r="3.5" fill="var(--gold)"/><path d="M14 38l9-8 8 6 9-10 10 12" fill="none" stroke="var(--gold)" stroke-width="3"/></svg>`,
+    stops:[
+    ["Henrique Pousão","A luz mediterrânica de um génio que morreu jovem.",[14,72]],
+    ["Silva Porto","O naturalismo português a céu aberto.",[34,40]],
+    ["Sala de Retratos","Rostos da burguesia portuense do séc. XIX.",[54,66]],
+    ["Coleção de Cerâmica","Uma pausa antes do final do percurso.",[72,32]],
+    ["Miradouro Final","Vista sobre o jardim, para fechar com calma.",[88,58]]]}
+};
+function miniMap(stops, userIdx){
+  const pts=stops.map(s=>s[2]);
+  const path=pts.map((p,i)=>(i===0?'M':'L')+p[0]+','+p[1]).join(' ');
+  const pins=pts.map((p,i)=>`<g transform="translate(${p[0]},${p[1]})">
+      <circle r="4.2" fill="var(--bordeaux)" stroke="#fff" stroke-width="1"/>
+      <text x="0" y="1.4" font-size="4.2" fill="#fff" text-anchor="middle" font-weight="700">${i+1}</text>
+    </g>`).join('');
+  let user='';
+  if(userIdx!==null && pts[userIdx]){
+    const p=pts[userIdx];
+    user=`<g transform="translate(${p[0]},${p[1]-9})" class="you-are-here">
+        <circle r="6" fill="var(--azulejo)" opacity=".28"/>
+        <circle r="3" fill="var(--azulejo)" stroke="#fff" stroke-width="1"/>
+      </g>`;
+  }
+  return `<div class="minimap" id="minimap-wrap">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect x="2" y="2" width="96" height="96" rx="4" class="floor-bg"/>
+      <path d="${path}" fill="none" class="floor-path"/>
+      ${pins}${user}
+    </svg>
+  </div>`;
+}
+function locateBanner(){
+  return `<div class="locate-banner" id="locate-banner">Toca para confirmar que chegaste ao museu, ou faz check-in manual abaixo assim que entrares numa sala. <button class="chip" style="margin-top:8px" onclick="requestLocation()">📍 Usar a minha localização</button></div>`;
+}
+let currentStops=null;
+function requestLocation(){
+  const el=document.getElementById('locate-banner');
+  el.innerHTML="A confirmar localização…";
+  const fail=msg=>{ el.innerHTML=(msg||"Não foi possível confirmar a localização automaticamente.")+" Sem problema — faz check-in manual em baixo assim que entrares numa sala."; };
+  try{
+    if(!navigator.geolocation){ fail("Este ambiente não permite partilhar localização."); return; }
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const d=distMeters(pos.coords.latitude,pos.coords.longitude,MUSEUM_LAT,MUSEUM_LNG);
+      if(d<300){ el.textContent="📍 Confirmámos que estás no museu. O GPS não chega às salas — faz check-in abaixo à medida que avanças.";
+        userMarkerIdx=0; refreshMap(currentStops); }
+      else { fail("Ainda não estás no museu (a "+Math.round(d)+" m)."); }
+    }, err=>fail("A localização está bloqueada neste navegador."), {timeout:6000});
+  }catch(e){ fail("A localização está bloqueada neste ambiente."); }
+}
+function refreshMap(stops){
+  document.getElementById('minimap-wrap').outerHTML = miniMap(stops, userMarkerIdx);
+}
+function checkIn(idx, stops){ userMarkerIdx=idx; refreshMap(stops); }
+function openRoute(id){
+  const r=routes[id];
+  userMarkerIdx=null;
+  document.getElementById('rotas-list').style.display='none';
+  const d=document.getElementById('rotas-detail');
+  d.style.display='block';
+  d.innerHTML=`<button class="detail-back" onclick="closeRoute()">‹ Voltar aos roteiros</button>
+    <span class="mins">${r.mins}</span><h2 class="section-title" style="margin-top:8px">${r.title}</h2>
+    <a class="maps-link" href="${MUSEUM_MAPS_URL}" target="_blank" rel="noopener">📍 Ver morada do museu no Google Maps</a>
+    ${locateBanner()}
+    ${miniMap(r.stops, null)}
+    <div class="checkin-row">${r.stops.map((s,i)=>`<button class="chip checkin-chip" onclick="checkIn(${i}, routes['${id}'].stops)">Cheguei: ${s[0]}</button>`).join('')}</div>
+    <p class="section-sub" style="margin:10px 0 4px">Trajeto sugerido dentro do museu:</p>
+    <div>${r.stops.map((s,i)=>`<div class="stop"><div class="dot">${i+1}</div><div><h4>${s[0]}</h4><p>${s[1]}</p></div></div>`).join('')}</div>
+    <a class="start-btn" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(MUSEUM_ADDRESS)}" target="_blank" rel="noopener">Começar roteiro (abrir no Maps)</a>
+    <p class="section-sub" style="margin-top:8px">O Maps leva-te até à entrada do museu; dentro do edifício, segue o mini-mapa e faz check-in em cada sala.</p>`;
+  currentStops=r.stops;
+}
+function closeRoute(){document.getElementById('rotas-detail').style.display='none';document.getElementById('rotas-list').style.display='block';}
+
+// ---------- Chat IA ----------
+let profile='adulto';
+document.querySelectorAll('#profile-chips .chip').forEach(c=>c.addEventListener('click',()=>{
+  document.querySelectorAll('#profile-chips .chip').forEach(x=>x.classList.remove('active'));
+  c.classList.add('active'); profile=c.dataset.p;
+}));
+const kb={
+  'desterro':{adulto:"O Desterro (1872), de António Soares dos Reis, é a obra mais emblemática do museu: um jovem exilado, esculpido em mármore, símbolo da saudade portuguesa. Foi feita durante a estada do escultor em Roma e é hoje ícone da escultura naturalista nacional.",
+              crianca:"Achas que este rapaz de pedra está triste ou só a pensar na vida? 😅 Chama-se 'O Desterro' e passa o dia todo sentadinho a fazer beicinho há mais de 150 anos — é a estrela do museu, o verdadeiro influencer de mármore!"},
+  'soares dos reis':{adulto:"António Soares dos Reis (1847–1889) foi o mais importante escultor português do séc. XIX, formado nas academias de Paris e Roma. Introduziu o naturalismo na escultura nacional e dá nome ao museu desde a proclamação da República.",
+              crianca:"Soares dos Reis era tipo um mágico da pedra — pegava num bloco enorme e tirava-lhe pessoas de dentro! Tão bom que até deu o nome ao museu inteiro. Nada mau para um senhor com um cinzel."},
+  'henrique pousão':{adulto:"Henrique Pousão (1859–1884) destacou-se pela luz vibrante das suas telas, influenciado pela sua passagem por Itália. Morreu tuberculoso aos 25 anos, deixando uma das obras mais originais da pintura portuguesa do séc. XIX.",
+              crianca:"O Pousão pintava com tanta luz que parece que roubou um bocadinho de sol para cada quadro! ☀️ Começou a pintar muito novo — se calhar até mais novo do que tu."},
+  'teixeira lopes':{adulto:"Soares dos Reis Teixeira Lopes (1866–1942) foi discípulo de Soares dos Reis e um dos escultores mais prolíficos de Portugal, autor de retratos, monumentos públicos e obras de cariz simbolista.",
+              crianca:"O Teixeira Lopes aprendeu os truques todos com o Soares dos Reis e depois esculpiu que se fartou — é como o aluno que supera o professor nos jogos de tabuleiro!"},
+  'silva porto':{adulto:"Silva Porto (1850–1893) foi um dos fundadores do naturalismo português, com pinturas de paisagem ao ar livre que captam a luz rural com grande espontaneidade.",
+              crianca:"O Silva Porto adorava pintar lá fora, no campo — sol, vento, vacas a passar... o primeiro 'influencer de piqueniques' da pintura portuguesa!"},
+  'palácio':{adulto:"O Palácio dos Carrancas é um edifício neoclássico de finais do séc. XVIII, mandado construir pela família Morais e Castro. Serviu de quartel-general a Wellington durante a Guerra Peninsular e foi residência da família real portuense até 1910.",
+              crianca:"Este palácio já teve reis, generais e até uma família rica a viver lá dentro — antes de virar museu, era tipo uma mansão de novela! 👑"},
+  'default':{adulto:"Não tenho dados sobre isso na minha base de conhecimento atual. No museu real, o guia interativo ligaria a tua pergunta à peça mais próxima via QR/Bluetooth. Experimenta perguntar sobre 'O Desterro', 'Pousão' ou o 'Palácio'.",
+             crianca:"Ups, essa está difícil até para mim! 🙈 Mas sei umas boas sobre 'O Desterro' — pergunta-me lá!"}
+};
+function botReply(q){
+  const s=q.toLowerCase();
+  let key='default';
+  for(const k in kb){ if(k!=='default' && s.includes(k)){key=k;break;} }
+  return kb[key][profile];
+}
+function pushBubble(text,who){
+  const log=document.getElementById('chat-log');
+  const b=document.createElement('div'); b.className='bubble '+who; b.textContent=text;
+  log.appendChild(b); log.scrollTop=log.scrollHeight;
+}
+function sendChat(){
+  const inp=document.getElementById('chat-in');
+  const v=inp.value.trim(); if(!v)return;
+  pushBubble(v,'user'); inp.value='';
+  setTimeout(()=>pushBubble(botReply(v),'bot'),350);
+}
+function askChip(q){ pushBubble(q,'user'); setTimeout(()=>pushBubble(botReply(q),'bot'),350); }
+
+// ---------- Caça ao tesouro ----------
+let medals=0;
+const quizzes=[
+  {q:"Em que ano foi fundado o MNSR?",opts:["1833","1900","1950"],a:0},
+  {q:"Quem esculpiu 'O Desterro'?",opts:["Teixeira Lopes","Soares dos Reis","Silva Porto"],a:1},
+  {q:"Henrique Pousão era sobretudo…",opts:["Escultor","Arquiteto","Pintor"],a:2}
+];
+function scanQR(){
+  const qz=quizzes[Math.floor(Math.random()*quizzes.length)];
+  const slot=document.getElementById('quiz-slot');
+  slot.innerHTML=`<div class="quiz-card"><h3 style="font-size:.98rem">${qz.q}</h3>
+    ${qz.opts.map((o,i)=>`<button class="opt" onclick="answerQuiz(this,${i},${qz.a})">${o}</button>`).join('')}</div>`;
+}
+function answerQuiz(btn,i,correct){
+  const opts=btn.parentElement.querySelectorAll('.opt');
+  opts.forEach(o=>o.onclick=null);
+  if(i===correct){ btn.classList.add('correct'); medals++; document.getElementById('medal-count').textContent=medals;
+    document.getElementById('discount-pct').textContent=Math.min(medals*5,20)+'%';
+  } else { btn.classList.add('wrong'); opts[correct].classList.add('correct'); }
+}
+
+// ---------- Afluência ----------
+const roomNames=["Sala Soares dos Reis","Sala Teixeira Lopes","Galeria de Pintura","Sala das Escadas","Jardim Interior"];
+function renderRooms(){
+  const wrap=document.getElementById('rooms'); wrap.innerHTML='';
+  let min=999,minName='';
+  roomNames.forEach(name=>{
+    const pct=Math.floor(20+Math.random()*80);
+    if(pct<min){min=pct;minName=name;}
+    const color = pct>70?'var(--danger)': pct>40?'var(--gold)':'var(--patina)';
+    const label = pct>70?'Cheia':pct>40?'Moderada':'Tranquila';
+    const div=document.createElement('div'); div.className='room';
+    div.innerHTML=`<div class="rname"><span>${name}</span><span>${pct}%</span></div>
+      <div class="bar"><div style="width:${pct}%;background:${color}"></div></div>
+      <div class="tag">${label}</div>`;
+    wrap.appendChild(div);
+  });
+  document.getElementById('flow-tip').textContent = `Agora a mais calma é a "${minName}" — boa altura para visitar sem filas.`;
+}
+const routeDescs = {
+  esc:"O essencial de Soares dos Reis e Teixeira Lopes, sem pressa a mais.",
+  mist:"Os segredos dos Carrancas, do piso nobre às caves setecentistas.",
+  pint:"Pousão, Silva Porto e a luz portuguesa do séc. XIX, com calma."
+};
+function renderRoutesMenu(){
+  const wrap=document.getElementById('rotas-menu');
+  wrap.innerHTML=Object.keys(routes).map(id=>{
+    const r=routes[id];
+    return `<div class="route-card" onclick="openRoute('${id}')" tabindex="0">
+      <div class="route-thumb">${r.thumb}</div>
+      <div class="route-body"><span class="mins">${r.mins}</span><h3>${r.title}</h3><p>${routeDescs[id]}</p></div>
+    </div>`;
+  }).join('');
+}
+renderRoutesMenu();
+renderRooms();
+setInterval(renderRooms, 15000);
+</script>
+</body>
+</html>
