@@ -199,27 +199,28 @@ function distMeters(lat1,lng1,lat2,lng2){
 let userMarkerIdx=null;
 
 const routes = {
+  rap:{title:"O Essencial",mins:"15 min",accent:"var(--azulejo)",
+    thumb:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="var(--azulejo)"/><circle cx="32" cy="33" r="17" fill="none" stroke="var(--gold)" stroke-width="3"/><path d="M32 22v12l8 5" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/></svg>`,
+    stops:[
+    ["Átrio dos Carrancas","3 min · Entra e olha a fachada: palácio neoclássico do séc. XVIII, quartel-general de Wellington na Guerra Peninsular.",[16,78]],
+    ["O Desterro","8 min · A paragem principal. Obra-prima de Soares dos Reis (1872), feita em Roma, símbolo da saudade portuguesa. Dá a volta à escultura.",[50,46]],
+    ["Escadaria Nobre","4 min · Fecho com os pormenores que quase ninguém repara.",[38,58]]]},
   esc:{title:"Obras-primas da Escultura",mins:"30 min",accent:"var(--bordeaux)",
     thumb:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="var(--bordeaux)"/><path d="M32 14c-5 0-8 4-8 9 0 4 2 7 5 8v5h-3a3 3 0 0 0-3 3v9h18v-9a3 3 0 0 0-3-3h-3v-5c3-1 5-4 5-8 0-5-3-9-8-9Z" fill="var(--gold)"/></svg>`,
     stops:[
-    ["Átrio dos Carrancas","Aquecimento: a fachada e a história do palácio.",[16,78]],
-    ["O Desterro","A obra-prima de Soares dos Reis, símbolo da saudade portuguesa.",[50,46]],
-    ["Sala Teixeira Lopes","O gesto e o mármore na viragem do século XIX.",[80,20]]]},
+    ["Átrio dos Carrancas","5 min · Aquecimento: a fachada e a história do palácio.",[16,78]],
+    ["O Desterro","12 min · A obra-prima de Soares dos Reis, símbolo da saudade portuguesa. Tempo para observar com calma: está triste ou a pensar na vida?",[50,46]],
+    ["Sala Teixeira Lopes","8 min · O discípulo de Soares dos Reis: o gesto e o mármore na viragem do século XIX.",[80,20]],
+    ["Pausa e fecho","5 min · Check-in na app, quiz da Caça ao Tesouro (primeira medalha) e passagem pela loja.",[66,56]]]},
   mist:{title:"Mistérios do Palácio",mins:"60 min",accent:"var(--patina-dark)",
     thumb:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="var(--patina-dark)"/><path d="M14 46V26l18-10 18 10v20H14Z" fill="none" stroke="var(--gold)" stroke-width="3"/><path d="M26 46V34h12v12" fill="none" stroke="var(--gold)" stroke-width="3"/></svg>`,
     stops:[
-    ["Fachada Neoclássica","Como uma casa nobre do séc. XVIII virou museu.",[12,82]],
-    ["Escadaria Nobre","Os pormenores que quase ninguém repara.",[38,58]],
-    ["Caves do Palácio","Estruturas originais por baixo do museu.",[62,72]],
-    ["Sala das Escadas","Encerramos o percurso onde tudo começa.",[84,30]]]},
-  pint:{title:"Tesouros da Pintura",mins:"90 min",accent:"var(--azulejo)",
-    thumb:`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="var(--azulejo)"/><rect x="14" y="14" width="36" height="30" rx="2" fill="none" stroke="var(--gold)" stroke-width="3"/><circle cx="24" cy="24" r="3.5" fill="var(--gold)"/><path d="M14 38l9-8 8 6 9-10 10 12" fill="none" stroke="var(--gold)" stroke-width="3"/></svg>`,
-    stops:[
-    ["Henrique Pousão","A luz mediterrânica de um génio que morreu jovem.",[14,72]],
-    ["Silva Porto","O naturalismo português a céu aberto.",[34,40]],
-    ["Sala de Retratos","Rostos da burguesia portuense do séc. XIX.",[54,66]],
-    ["Coleção de Cerâmica","Uma pausa antes do final do percurso.",[72,32]],
-    ["Miradouro Final","Vista sobre o jardim, para fechar com calma.",[88,58]]]}
+    ["Fachada Neoclássica","8 min · Como uma casa nobre do séc. XVIII virou museu: a família Morais e Castro e a residência real portuense até 1910.",[12,82]],
+    ["Escadaria Nobre","12 min · Os pormenores que quase ninguém repara. Sobe devagar e tira fotografias.",[38,58]],
+    ["Caves do Palácio","15 min · As estruturas originais por baixo do museu. A paragem mais longa e a mais misteriosa.",[62,72]],
+    ["Sala das Escadas","10 min · De volta ao piso de visita, onde tudo começa.",[84,30]],
+    ["O Desterro","10 min · Fecho com a obra mais emblemática do museu, depois de percorrer o palácio.",[50,46]],
+    ["Caça ao Tesouro","5 min · Quiz final e contagem das medalhas (5% de desconto na loja por medalha, até 20%).",[68,50]]]}
 };
 function miniMap(stops, userIdx){
   const pts=stops.map(s=>s[2]);
@@ -367,9 +368,9 @@ function renderRooms(){
   document.getElementById('flow-tip').textContent = `Agora a mais calma é a "${minName}" — boa altura para visitar sem filas.`;
 }
 const routeDescs = {
+  rap:"O essencial em 15 minutos: palácio, O Desterro e a Escadaria Nobre.",
   esc:"O essencial de Soares dos Reis e Teixeira Lopes, sem pressa a mais.",
-  mist:"Os segredos dos Carrancas, do piso nobre às caves setecentistas.",
-  pint:"Pousão, Silva Porto e a luz portuguesa do séc. XIX, com calma."
+  mist:"Os segredos dos Carrancas, do piso nobre às caves setecentistas."
 };
 function renderRoutesMenu(){
   const wrap=document.getElementById('rotas-menu');
