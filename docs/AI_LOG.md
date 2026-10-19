@@ -6,3 +6,7 @@ Sessão 3 /Requisito 4.2
 
 Pedi ao AI para criar roteiros de 15 , 30 e 60 min.
 
+Sessão 4 / req 2.1
+Pedi para edintificar defeitos coesão , defeitos de acoplamento .
+pedi lhe  proposta de refatorização em 3 Camadas.
+
