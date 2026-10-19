@@ -63,3 +63,19 @@ c) Camada de Dados: ObraRepositoryResponsável exclusivamente por interagir com 
         }
     }
 }
+
+Origem (lifeline)  |  Destino (lifeline) |  Mensagem / Invocação de método  | Tipo de chamada |
+Visitante (Ator)   |  RoteiroUI(Frontend)| selecionarDuracao(60min)  | Invocação Síncrona / Ação do Utilizado |
+RoteiroUI          | RoteiroController  |  POST /api/roteiros {duracao: 60}| Pedido Assíncrono / REST HTTP POST
+RoteiroController  | RoteiroService   |    gerarRoteiroOptimizado(duracao=60) | Chamada de Método Síncrona (Camada de Negócio
+RoteiroService     | ObraRepository  | findObrasPorDuracaoEPopularidade() | Consulta à BD / Invocação Síncrona   
+ObraRepository     |RoteiroService   |List<Obra> obrasSelecionadas | Mensagem de Retorno / Retorno de Dados
+RoteiroService     |RoteiroController |RoteiroDTO roteiroGerado | Mensagem de Retorno (Objeto DTO com o percurso)
+RoteiroController  | RoteiroUI       | 200 OK (JSON com Roteiro) |Resposta HTTP (HTTP Response / JSON)
+RoteiroUI          | Visitante (Ator) |Apresentar roteiro no ecrã |Exibição visual / Interface |
+
+
+
+
+
+EXERCICIO 2.2 
