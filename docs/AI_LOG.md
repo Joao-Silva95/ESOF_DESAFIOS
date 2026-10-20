@@ -10,4 +10,4 @@ Sessão 4 / req 2.1
 Pedi para edintificar defeitos coesão , defeitos de acoplamento .
 pedi lhe  proposta de refatorização em 3 Camadas.
 
-Passo pedi para ele ajudar e explicar o 4.2
+Passo pedi para ele ajudar e explicar o 4.2 , 4,3 e 4,4 .
