@@ -1,1 +1,29 @@
-
+// CODIGO LEGADO – Módulo de Processamento de Visitas (Museu Soares dos Reis)
+public class Proc {
+  public double p(int t, int n, String c, boolean s) {
+    double x = 0.0;
+    if (t == 1) { // Estudo / Grupo Escolar
+      x = n * 3.50;
+    if (n > 20) x = x * 0.85; // Desconto grupo
+      } else if (t == 2) { // Bilhete Geral Senior
+      x = n * 5.00;
+    if (s) x = x - 1.00;
+      } else if (t == 3) { // Jovem / Estudante
+    x = n * 2.50;
+    }
+    // Duplicação de validação e registo na BD direta
+    if (c != null && c.equals("PORTO_RESIDENTE")) {
+      System.out.println("Desconto residente aplicado para Porto");
+      x = x * 0.50;
+    }
+    try {
+      java.sql.Connection conn =
+      java.sql.DriverManager.getConnection("jdbc:mysql://localhost/mnsr", "root", "123456");
+      java.sql.Statement st = conn.createStatement();
+      st.executeUpdate("INSERT INTO log VALUES ('" + t + "', '" + x + "')");
+      } catch (Exception e) {
+        e.printStackTrace();
+    }
+  return x;
+  }
+}
