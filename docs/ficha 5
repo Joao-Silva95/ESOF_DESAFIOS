@@ -27,3 +27,16 @@ public class Proc {
   return x;
   }
 }
+
+2.1
+
+Code Smell Identified    |    Linhas / elemento    |    Princípio violado (clean code)    |    Refactoring recomendado
+-------------------------------------------------------------------------------------------------------------------------
+Uso de double para       |    double x, todos os   |    Precisão numérica em dados        |    Replace double with BigDecimal
+valores monetários       |    cálculos de preço    |    financeiros                       |    (ou cêntimos em long)
+-------------------------------------------------------------------------------------------------------------------------
+Falta de Validação       |    t fora de 1, 2, 3    |
+de Entrada               |    resulta em x = 0.0   |
+                         |    gravado na BD;       |
+                         |    n <= 0 não verificado|
+
