@@ -31,12 +31,25 @@ public class Proc {
 2.1
 
 Code Smell Identified    |    Linhas / elemento    |    Princípio violado (clean code)    |    Refactoring recomendado
--------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------
 Uso de double para       |    double x, todos os   |    Precisão numérica em dados        |    Replace double with BigDecimal
 valores monetários       |    cálculos de preço    |    financeiros                       |    (ou cêntimos em long)
--------------------------------------------------------------------------------------------------------------------------
-Falta de Validação       |    t fora de 1, 2, 3    |
-de Entrada               |    resulta em x = 0.0   |
-                         |    gravado na BD;       |
-                         |    n <= 0 não verificado|
+-----------------------------------------------------------------------------------------------------------------------------
+Falta de Validação       |    t fora de 1, 2, 3    |    Programação defensiva (fail fast) |    Introduce Guard Clauses /
+de Entrada               |    resulta em x = 0.0   |                                      |    IllegalArgumentException
+                         |    gravado na BD;       |                                      |
+                         |    n <= 0 não verificado|                                      |
+-----------------------------------------------------------------------------------------------------------------------------
+Efeito Secundário        |   System.out.println    |    SRP / separação entre lógica      |   Replace Print with Logging
+na Lógica de Negócio     |   ("Desconto residente  |    e apresentação                    |   Framework
+                         |   aplicado para Porto") |                                      |
+-----------------------------------------------------------------------------------------------------------------------------
+Magic String             |  c.equals               |    Evitar literais ocultos           |   Replace Magic String with
+                         |  ("PORTO_RESIDENTE")    |                                      |   Enum / Constant
+-----------------------------------------------------------------------------------------------------------------------------
+Duplicação / Mistura     |  Desconto de residente  |    DRY / SRP                         |   Extract Method / Chain of
+de Regras de Desconto    |  (x * 0.50) aplicado no |                                      |   Responsibility ou Decorator
+                         |  fim do mesmo método,   |                                      |
+                         |  misturado com descontos|                                      |
+                         |  por tipo               |                                      |
 
