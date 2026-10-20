@@ -1,7 +1,7 @@
 
-### Diagrama de Classes UML (Modelo de Domínio)
+ Diagrama de Classes UML (Modelo de Domínio)
 
-```mermaid
+mermaid
 classDiagram
     class Obra {
         +String id
@@ -42,9 +42,9 @@ classDiagram
     Roteiro "1" *-- "1..*" Obra : contem
 
 
-### Diagrama de Sequência UML — Validação de QR Code e Gamificação (US-01/US-02)
+Diagrama de Sequência UML — Validação de QR Code e Gamificação (US-01/US-02)
 
-```mermaid
+mermaid
 sequenceDiagram
     autonumber
     actor Visitante as Visitante (Ator)
