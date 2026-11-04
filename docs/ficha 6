@@ -1,0 +1,23 @@
+2.3
+
+  Em um teste unitário, queremos verificar como o ServicoAssistenteIA trata as respostas. Por exemplo, avaliamos como ele formata o texto recebido ou como reage quando a resposta está vazia. Essa lógica faz parte do nosso código. O motor de IA/RAG remoto não faz. Por isso, precisamos usar um Mock pelos seguintes motivos:
+
+  1. Isolamento da unidade em teste. Se o teste chamar a API real, ele passa a depender de um sistema externo. Quando falha, não dá para saber se o erro está no código do serviço ou no servidor remoto. Com o mock, só pode falhar a lógica do próprio ServicoAssistenteIA.
+
+  2. Velocidade. Os testes unitários precisam rodar em menos de 1 segundo. Eles devem ser executados centenas de vezes por dia. Uma chamada HTTP a um motor de IA causa uma latência de segundos. Isso deixa a suíte lenta e faz com que as pessoas evitem rodá-la com frequência.
+
+  3. Fiabilidade (testes determinísticos). Falhas de rede, como a fraca cobertura nas paredes espessas de pedra do museu, indisponibilidade do servidor ou timeouts fazem os testes falharem de forma aleatória, sem que o código tenha qualquer defeito. O mock sempre devolve a mesma resposta. Isso garante resultados repetíveis.
+
+  4. Controlo do oráculo. Os motores de IA ou RAG podem dar respostas diferentes para a mesma pergunta. Sem uma resposta previsível, não é possível definir o resultado esperado. Com o mock, você define exatamente o que o “servidor” retorna. Por exemplo:
+
+  java
+  when(clienteRagMock.consultar("O Desterro"))
+      .thenReturn("Escultura em mármore de António Soares dos Reis, feita em 1872.");
+
+  Assim, o teste pode dizer com certeza como o serviço deve formatar essa resposta.
+
+  5. Custo. Cada vez que se chama uma API de IA, isso tem um custo. Rodar a suíte inteira a cada commit ou build de CI gastaria recursos sem trazer nenhum benefício.
+
+  6. Simulação de casos difíceis de reproduzir. O mock permite simular situações como erro 500, resposta vazia ou timeout. Isso serve para testar se o serviço lida direito com os erros. Esse tipo de teste é difícil ou até impossível de fazer com o servidor real.
+
+  Conclusão: o Mock troca a dependência externa por um objeto controlado. Isso deixa o teste rápido, barato, repetível e focado apenas na lógica de negócio do serviço. A comunicação real com o motor RAG fica para testes de sistema ou E2E. Esses testes estão no topo da pirâmide.
