@@ -1,3 +1,11 @@
+Membros da Equipa
+Tiago Martins -40356
+Joao Silva -2024115351
+Vitaliy  - 2024100268
+Rafael Jesus -2024103592
+
+
+
 # ESOF_DESAFIO1
 
 ## Visão do Produto
