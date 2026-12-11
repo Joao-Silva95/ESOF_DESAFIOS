@@ -5,3 +5,7 @@
 
 | Nome | N.º de estudante  | GitHub |
 | --- | --- |  --- |
+| João Silva | 2024115351 | Joao-Silva95 |
+| Rafael Jesus | 2024103592 | RafaelJesuUFP|
+| Tiago Martins |  40356    | Tiago40356    |
+| Vitaly     | 2024100268   | 2024100268    |
