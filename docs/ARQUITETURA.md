@@ -1,4 +1,4 @@
-
+# Arquitetura da App MNSR Digital — REST + Offline
  Diagrama de Classes UML (Modelo de Domínio)
 
 mermaid
