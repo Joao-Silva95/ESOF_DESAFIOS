@@ -1,83 +1,123 @@
-Requesito 2.1
+# Ficha 4 — Modelação UML, Arquitetura em Camadas e ADR (Marco M2)
 
-Identificação de defeitos de coesão:
+**Projeto:** App MNSR Digital | **Equipa:** XX
 
-Acesso e Persistência de Dados (Acesso à BD): Abertura de ligações JDBC e execução manual de queries SQL (SELECT e UPDATE).  
-Lógica de Negócio e Gamificação: Validação do acesso, cálculo e atribuição de pontos de gamificação ao utilizador.   
-Camada de Apresentação / Interface: Formatação e construção direta de marcação HTML (<div class='badge'>...</div>) enviada para o cliente.
+---
 
-Identificação de defeitos de acoplamento
+## Exercício 2.1 — Coesão e acoplamento no `GestorMuseu`
 
-Mudança de MySQL para PostgreSQL: Se o museu alterar a base de dados, a classe GestorMuseu deixará de funcionar ou precisará de ser alterada. A URL da ligação (jdbc:mysql://...) está cravada no código (hardcoded), e qualquer variação na sintaxe SQL ou nos drivers de conexão exigirá modificar e recompilar a classe de negócio.  
-Mudança da interface móvel para React Native / Flutter: Se a aplicação passar a ser mobile (React Native/Flutter), a resposta formatada em HTML torna-se inútil ou incompatível, pois estas tecnologias requerem dados estruturados (ex.: JSON) e não fragmentos de HTML Web. Seria necessário reescrever o método para alterar a forma como os dados são devolvidos.
+### a) Defeitos de coesão
+A classe `GestorMuseu` tem **baixa coesão** porque acumula **3 responsabilidades distintas** num só método:
 
+1. **Acesso a dados:** abre a ligação JDBC e executa SQL (`SELECT` e `UPDATE`) diretamente.
+2. **Lógica de negócio / gamificação:** valida o QR Code e calcula e atribui pontos.
+3. **Apresentação:** constrói HTML (`<div class='badge'>...`) para o ecrã.
 
-Proposta de refatorização em 3 Camadas
+Uma classe coesa deveria ter **uma única razão para mudar**. Esta tem três: mudar a BD, mudar as regras do jogo ou mudar o ecrã.
 
-c) Camada de Dados: ObraRepositoryResponsável exclusivamente por interagir com a base de dados (operações de leitura e atualização de dados).   Javapublic class ObraRepository {
-    
-    public Obra buscarPorQrCode(String qrCodeData) {
-        // Lógica de acesso à BD para procurar a obra pelo código QR
-        // Retorna um objeto Obra ou null caso não exista
-        return null; 
+Há ainda dois problemas graves: o SQL é construído por concatenação de strings (**SQL injection**, ver ficha 9) e o utilizador é identificado pelo **IP** (dado pessoal, contra o RNF-04 / RGPD).
+
+### b) Defeitos de acoplamento
+A classe tem **alto acoplamento** porque depende diretamente de detalhes concretos:
+- **MySQL → PostgreSQL:** o URL `jdbc:mysql://...` está *hardcoded* e o SQL está embutido na lógica. Mudar de BD obriga a alterar e recompilar a classe de negócio.
+- **PWA → React Native/Flutter:** o método devolve HTML, que estas tecnologias não usam (precisam de JSON). Seria preciso reescrever o método.
+- **Testes:** é impossível testar a regra dos pontos sem uma base de dados real a correr.
+
+### c) Refatorização em 3 camadas
+
+```java
+// (c) Camada de Dados — só fala com a BD
+public class ObraRepository {
+    public Optional<Obra> buscarPorQrCode(String qrCodeHash) {
+        // PreparedStatement: "SELECT * FROM obras WHERE qr_code_hash = ?"
+        return Optional.empty();
     }
-
-    public void adicionarPontosUtilizador(String userIp, int pontosAAdicionar) {
-        // Lógica de atualização de pontos do utilizador na BD
+    public void adicionarPontos(String visitanteId, int pontos) {
+        // PreparedStatement: "UPDATE progresso SET pontos = pontos + ? WHERE visitante_id = ?"
     }
-
 }
-(b) Camada de Negócio: GamificacaoServiceResponsável pela regra de negócio e pela lógica de gamificação (atribuição de pontos).   Javapublic class GamificacaoService {
+
+// (b) Camada de Negócio — só regras do jogo
+public class GamificacaoService {
+    private static final int PONTOS_POR_OBRA = 10;
     private final ObraRepository obraRepository;
 
-    public GamificacaoService(ObraRepository obraRepository) {
+    public GamificacaoService(ObraRepository obraRepository) {   // injeção por construtor
         this.obraRepository = obraRepository;
     }
 
-    public Obra processarVisitaEAtribuirPontos(String qrCodeData, String userIp) {
-        Obra obra = obraRepository.buscarPorQrCode(qrCodeData);
-        if (obra != null) {
-            int pontosAdicionais = 10;
-            obraRepository.adicionarPontosUtilizador(userIp, pontosAdicionais);
-            return obra;
-        }
-        return null;
+    public Optional<Obra> validarQr(String qrCodeHash, String visitanteId) {
+        Optional<Obra> obra = obraRepository.buscarPorQrCode(qrCodeHash);
+        obra.ifPresent(o -> obraRepository.adicionarPontos(visitanteId, PONTOS_POR_OBRA));
+        return obra;
     }
 }
 
-(a) Camada de Apresentação / Controlo: VisitaController (Controller REST/PWA)Responsável por receber os pedidos HTTP/PWA, invocar o serviço e devolver dados num formato simples e neutro (ex.: JSON / DTO) sem acoplamento a HTML estático.   Javapublic class VisitaController {
+// (a) Camada de Apresentação — recebe o pedido e devolve JSON
+public class VisitaController {
     private final GamificacaoService gamificacaoService;
 
     public VisitaController(GamificacaoService gamificacaoService) {
         this.gamificacaoService = gamificacaoService;
     }
 
-    // Exemplo de endpoint REST que devolve uma resposta estruturada (ex.: JSON)
-    public RespostaVisitaDTO processarVisita(String qrCodeData, String userIp) {
-        Obra obra = gamificacaoService.processarVisitaEAtribuirPontos(qrCodeData, userIp);
-        
-        if (obra != null) {
-            return new RespostaVisitaDTO(true, "Parabéns! Desbloqueou a escultura " + obra.getNome(), 10);
-        } else {
-            return new RespostaVisitaDTO(false, "ERROR_INVALID_QR", 0);
-        }
+    public RespostaVisitaDTO validar(String qrCodeHash, String visitanteId) {
+        return gamificacaoService.validarQr(qrCodeHash, visitanteId)
+            .map(o -> new RespostaVisitaDTO(true, "Desbloqueou " + o.getTitulo(), 10))
+            .orElse(new RespostaVisitaDTO(false, "QR_INVALIDO", 0));
     }
 }
+```
 
-Origem (lifeline)  |  Destino (lifeline) |  Mensagem / Invocação de método  | Tipo de chamada |
-Visitante (Ator)   |  RoteiroUI(Frontend)| selecionarDuracao(60min)  | Invocação Síncrona / Ação do Utilizado |
-RoteiroUI          | RoteiroController  |  POST /api/roteiros {duracao: 60}| Pedido Assíncrono / REST HTTP POST
-RoteiroController  | RoteiroService   |    gerarRoteiroOptimizado(duracao=60) | Chamada de Método Síncrona (Camada de Negócio
-RoteiroService     | ObraRepository  | findObrasPorDuracaoEPopularidade() | Consulta à BD / Invocação Síncrona   
-ObraRepository     |RoteiroService   |List<Obra> obrasSelecionadas | Mensagem de Retorno / Retorno de Dados
-RoteiroService     |RoteiroController |RoteiroDTO roteiroGerado | Mensagem de Retorno (Objeto DTO com o percurso)
-RoteiroController  | RoteiroUI       | 200 OK (JSON com Roteiro) |Resposta HTTP (HTTP Response / JSON)
-RoteiroUI          | Visitante (Ator) |Apresentar roteiro no ecrã |Exibição visual / Interface |
+**O que melhorou:**
+- Cada classe tem uma só responsabilidade.
+- O serviço não sabe que existe MySQL e o controller não sabe que existe SQL.
+- O `GamificacaoService` pode ser testado com um `ObraRepository` falso (mock, ficha 6).
+- O visitante é identificado por um `visitanteId` anónimo em vez do IP.
 
+## Exercício 2.2 — Diagrama de Sequência da US-01 (mensagens)
 
-2.3
+| Origem | Destino | Mensagem | Tipo de chamada |
+| --- | --- | --- | --- |
+| Visitante (Ator) | RoteiroUI (Frontend) | `selecionarDuracao(60)` | Invocação síncrona (ação do utilizador) |
+| RoteiroUI | RoteiroController | `POST /api/roteiros {duracao: 60}` | Pedido REST HTTP POST (assíncrono no browser) |
+| RoteiroController | RoteiroService | `gerarRoteiroOtimizado(duracao=60)` | Chamada de método síncrona |
+| RoteiroService | ObraRepository | `findObrasPorDuracaoEPopularidade(60)` | Consulta à BD (síncrona) |
+| ObraRepository | RoteiroService | `List<Obra> obrasSelecionadas` | Mensagem de retorno |
+| RoteiroService | RoteiroController | `RoteiroDTO roteiroGerado` | Mensagem de retorno |
+| RoteiroController | RoteiroUI | `200 OK` (JSON do roteiro) | Resposta HTTP |
+| RoteiroUI | Visitante | Mostra o roteiro no ecrã | Apresentação visual |
 
+O diagrama completo, em Mermaid, está em [`docs/ARQUITETURA.md`](../ARQUITETURA.md#32-us-01--gerar-roteiro-por-tempo-disponível).
 
+## Exercício 2.3 — Estrutura de um ADR (formato Michael Nygard)
 
+### Para que serve um ADR
+Um ADR regista **porque** a equipa tomou uma decisão técnica, e não só **o quê**. Daqui a 6 meses, quem entrar no projeto percebe o raciocínio e não repete discussões já feitas nem reverte decisões sem conhecer o contexto.
 
-EXERCICIO 2.2 
+### Secções e função de cada uma
+
+| Secção | Função | No nosso ADR-001 |
+| --- | --- | --- |
+| **Título + número** | Identificar a decisão de forma única e sequencial | "ADR-001: Adoção de Arquitetura em Camadas com API RESTful e Caching Offline" |
+| **Status** | Ciclo de vida: *Proposto → Aceite → Obsoleto/Substituído por ADR-00X* | Aceite |
+| **Data e decisores** | Rastreabilidade: quando e por quem | 2026-10-20, Equipa XX |
+| **Contexto** | O problema e as forças em jogo (restrições, requisitos) | Paredes de pedra sem rede; resposta < 1,5 s; 85.000 visitantes/ano |
+| **Opções consideradas** | Alternativas avaliadas e porque foram descartadas | Monólito / 3 camadas só online / 3 camadas + offline |
+| **Decisão** | A escolha feita, de forma clara e afirmativa | 3 camadas + REST + cache Offline-First |
+| **Consequências** | Efeitos **positivos e negativos** que a equipa aceita | + funciona sem rede, testável · − sincronização complexa |
+
+### Boas práticas que seguimos
+- **Um ADR = uma decisão.** A escolha da linguagem ficou num ADR separado ([ADR-002](../adr/ADR-002-stack-java-spring-boot.md)).
+- **Os ADR não se apagam.** Se a decisão mudar, cria-se um ADR novo e o antigo passa a "Substituído por ADR-00X".
+- **Assumir as consequências negativas.** Um ADR só com vantagens não é credível.
+
+## Checklist do Marco M2
+
+| Item | Critério | Estado |
+| --- | --- | --- |
+| M2.1 | `docs/ARQUITETURA.md` criado e renderizável no GitHub | ✅ |
+| M2.2 | Diagrama de Classes com Obra, Roteiro, Visitante, DesafioGamificado | ✅ |
+| M2.3 | Diagrama de Sequência inter-camadas (US-01 e US-03) | ✅ |
+| M2.4 | ADR-001 no formato normalizado, com opções consideradas | ✅ |
+| M2.5 | Interações com IA registadas no `docs/AI_LOG.md` | ✅ |

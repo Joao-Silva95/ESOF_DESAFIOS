@@ -2,7 +2,7 @@
 
 * **Status:** Aceite (Accepted)
 * **Data:** 2026-10-20
-* **Decisores:** Equipa de Engenharia de Software (Grupo XX)
+* **Decisores:** Equipa de Engenharia de Software (Grupo XX — João Silva, Rafael Jesus, Tiago Martins, Vitaliy)
 
 ---
 
@@ -14,7 +14,17 @@ Para responder a estes desafios e evitar o acoplamento excessivo entre a interfa
 
 ---
 
-## 2. Decisão (Decision)
+## 2. Opções consideradas (Considered Options)
+
+| Opção | Descrição | Porque foi descartada / escolhida |
+| --- | --- | --- |
+| **A. Monólito (uma só classe/módulo)** | Tudo junto, como o `GestorMuseu` do exercício 2.1 | ❌ Baixa coesão e alto acoplamento; impossível testar isoladamente; mudar BD ou UI obriga a reescrever tudo |
+| **B. 3 camadas + REST, só online** | Separação de responsabilidades, mas a app depende sempre da rede | ❌ Falha nas galerias sem 4G/Wi-Fi (paredes de pedra do Palácio dos Carrancas) |
+| **C. 3 camadas + REST + cache Offline-First** | Separação de responsabilidades e dados essenciais guardados no telemóvel | ✅ Escolhida: resolve a coesão/acoplamento **e** a conectividade |
+
+---
+
+## 3. Decisão (Decision)
 
 Decidiu-se adotar uma **Arquitetura em 3 Camadas (3-Tier)** com um Backend baseado em **API RESTful** e uma estratégia de armazenamento e caching local **"Offline-First"** no cliente móvel (PWA / IndexedDB).
 
@@ -25,7 +35,7 @@ As responsabilidades ficam divididas da seguinte forma:
 
 ---
 
-## 3. Consequências (Consequences)
+## 4. Consequências (Consequences)
 
 ### Positivas:
 * **Resiliência Offline:** Funcionamento contínuo e garantido da aplicação para os visitantes, mesmo em galerias sem sinal Wi-Fi ou conectividade de rede móvel.
