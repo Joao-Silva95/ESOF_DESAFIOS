@@ -24,12 +24,12 @@ Escala: **1** Nulo · **2** Básico · **3** Médio · **4** Avançado (descrito
 *Cada elemento preenche a sua própria coluna.*
 
 | Área técnica / ferramenta | João | Rafael | Tiago | Vitaliy | Média |
-| --- | :---: | :---: | :---: | :---: | :---: |
-| Git & GitHub colaborativo | | | | | |
-| Linguagem principal (Java) | | | | | |
-| Engenharia de requisitos & UML | | | | | |
-| Automação & CI/CD | | | | | |
-| Uso crítico de GenAI (prompts) |3 |3 |3 |3 |3 |
+| --- |::| :---: | :---: | :---: | :---: |
+| Git & GitHub colaborativo || 3| 3| 3| 3|
+| Linguagem principal (Java) |  | 3|3 |3 |3 |
+| Engenharia de requisitos & UML |  |3 |3 |3 |3 |
+| Automação & CI/CD |  | 3| 3| 3| 3|
+| Uso crítico de GenAI (prompts) |  |3 |3 |3 |3 |
 
 ### Lacunas identificadas e plano de reforço
 
