@@ -12,7 +12,7 @@ Closes #
 - [ ] refactor — refatorização sem mudar comportamento
 
 ## Checklist da Definition of Done
-- [] Compila sem erros nem avisos (`mvn clean verify`)
+- [ ] Compila sem erros nem avisos (`mvn clean verify`)
 - [ ] Linter sem violações
 - [ ] Testes para os cenários BDD da US, todos a passar
 - [ ] Cobertura ≥ 80% do código alterado

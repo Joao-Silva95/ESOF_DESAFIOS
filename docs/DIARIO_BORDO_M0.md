@@ -25,7 +25,7 @@ Escala: **1** Nulo · **2** Básico · **3** Médio · **4** Avançado (descrito
 
 | Área técnica / ferramenta | João | Rafael | Tiago | Vitaliy | Média |
 | --- | :---: | :---: | :---: | :---: | :---: |
-| Git & GitHub colaborativo | | | | | |
+| Git & GitHub colaborativo |3 |3 |3 |3 |3 |
 | Linguagem principal (Java) | | | | | |
 | Engenharia de requisitos & UML | | | | | |
 | Automação & CI/CD | | | | | |
