@@ -50,7 +50,7 @@
                     </dependency>
                 </dependencies>
                 <configuration>
-                    <configLocation>../../Downloads/Ficha5_CleanCode/checkstyle.xml</configLocation>
+                    <configLocation>checkstyle.xml</configLocation>
                     <consoleOutput>true</consoleOutput>
                     <failOnViolation>true</failOnViolation>
                     <violationSeverity>warning</violationSeverity>
