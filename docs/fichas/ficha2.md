@@ -1,6 +1,6 @@
 # Ficha 2 — Engenharia de Requisitos (Marco M1)
 
-**Projeto:** App MNSR Digital | **Equipa:** XX
+**Projeto:** App MNSR Digital
 
 ---
 
