@@ -65,13 +65,6 @@ Num teste unitário queremos verificar como o `ServicoAssistenteIA` **trata** as
 
 **No nosso código** (`ServicoAssistenteIATest`):
 ```java
-when(clienteRagMock.consultar("O Desterro"))
-    .thenReturn("Escultura em mármore de António Soares dos Reis (1872).");
-
-String resposta = servico.responder("  O Desterro  ");
-
-assertEquals("Guia MNSR: Escultura em mármore de António Soares dos Reis (1872).", resposta);
-verify(clienteRagMock, times(1)).consultar("O Desterro");   // prova que o espaço foi limpo antes da consulta
 ```
 Outros cenários com mock: `thenReturn("   ")` (US-05 cenário 3, sem informação), `thenReturn(null)`, `thenThrow(new ClienteRagIndisponivelException(...))` (sem rede) e `verifyNoInteractions(clienteRagMock)` (uma pergunta vazia nem chega a consultar o RAG).
 
