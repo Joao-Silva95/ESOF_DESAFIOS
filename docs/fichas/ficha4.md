@@ -1,6 +1,6 @@
 # Ficha 4 — Modelação UML, Arquitetura em Camadas e ADR (Marco M2)
 
-**Projeto:** App MNSR Digital | **Equipa:** XX
+**Projeto:** App MNSR Digital
 
 ---
 
