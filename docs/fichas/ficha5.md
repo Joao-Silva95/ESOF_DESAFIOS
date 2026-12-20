@@ -1,6 +1,6 @@
 # Ficha 5 — Qualidade de Código, Code Review e Análise Estática (Momento 1)
 
-**Projeto:** App MNSR Digital | **Equipa:** XX
+**Projeto:** App MNSR Digital
 
 ---
 
